@@ -9,6 +9,13 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+[assembly: AssemblyTitle("openOfficeTab Custom Setup")]
+[assembly: AssemblyDescription("Tab dokumen bergaya Office Tab modern untuk Word, Excel & PowerPoint")]
+[assembly: AssemblyCompany("Firman")]
+[assembly: AssemblyProduct("openOfficeTab Custom UI")]
+[assembly: AssemblyVersion("0.3.1.1")]
+[assembly: AssemblyFileVersion("0.3.1.1")]
+
 namespace OpenOfficeTabCustomSetup
 {
     internal static class Program
@@ -40,11 +47,11 @@ namespace OpenOfficeTabCustomSetup
 
         public SetupForm()
         {
-            Text = "openOfficeTab Custom — Pemasang";
+            Text = "openOfficeTab Custom v0.3.1-custom.1 — Pemasang";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(460, 355);
+            ClientSize = new Size(460, 380);
             BackColor = Color.FromArgb(248, 249, 250);
             Font = new Font("Segoe UI", 9.5f);
 
@@ -53,7 +60,7 @@ namespace OpenOfficeTabCustomSetup
             var header = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 76,
+                Height = 98,
                 BackColor = Color.White,
                 Padding = new Padding(20, 14, 20, 10)
             };
@@ -63,15 +70,23 @@ namespace OpenOfficeTabCustomSetup
                 Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(24, 24, 24),
                 AutoSize = true,
-                Location = new Point(20, 14)
+                Location = new Point(20, 12)
             };
             var lblSub = new Label
             {
-                Text = "Tab dokumen trapesium ala Office Tab untuk Word, Excel & PowerPoint",
+                Text = "Tab dokumen bergaya Office Tab modern untuk Word, Excel & PowerPoint",
                 Font = new Font("Segoe UI", 8.8f),
                 ForeColor = Color.FromArgb(95, 99, 104),
                 AutoSize = true,
-                Location = new Point(21, 42)
+                Location = new Point(21, 40)
+            };
+            var lblMeta = new Label
+            {
+                Text = "Dibuat oleh: Firman   |   Versi: v0.3.1-custom.1",
+                Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
+                ForeColor = Color.FromArgb(16, 124, 65),
+                AutoSize = true,
+                Location = new Point(21, 64)
             };
             var sepTop = new Panel
             {
@@ -81,6 +96,7 @@ namespace OpenOfficeTabCustomSetup
             };
             header.Controls.Add(lblTitle);
             header.Controls.Add(lblSub);
+            header.Controls.Add(lblMeta);
             header.Controls.Add(sepTop);
             Controls.Add(header);
 
@@ -90,13 +106,13 @@ namespace OpenOfficeTabCustomSetup
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(36, 36, 36),
                 AutoSize = true,
-                Location = new Point(22, 92)
+                Location = new Point(22, 114)
             };
             Controls.Add(lblApps);
 
-            chkWord = new CheckBox { Text = "Microsoft Word", Checked = true, AutoSize = true, Location = new Point(24, 118) };
-            chkExcel = new CheckBox { Text = "Microsoft Excel", Checked = true, AutoSize = true, Location = new Point(165, 118) };
-            chkPpt = new CheckBox { Text = "PowerPoint", Checked = true, AutoSize = true, Location = new Point(308, 118) };
+            chkWord = new CheckBox { Text = "Microsoft Word", Checked = true, AutoSize = true, Location = new Point(24, 140) };
+            chkExcel = new CheckBox { Text = "Microsoft Excel", Checked = true, AutoSize = true, Location = new Point(165, 140) };
+            chkPpt = new CheckBox { Text = "PowerPoint", Checked = true, AutoSize = true, Location = new Point(308, 140) };
             Controls.Add(chkWord);
             Controls.Add(chkExcel);
             Controls.Add(chkPpt);
@@ -107,14 +123,14 @@ namespace OpenOfficeTabCustomSetup
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(36, 36, 36),
                 AutoSize = true,
-                Location = new Point(22, 156)
+                Location = new Point(22, 178)
             };
             Controls.Add(lblArchTitle);
 
             cmbArch = new ComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(24, 182),
+                Location = new Point(24, 204),
                 Width = 220
             };
             cmbArch.Items.Add("Otomatis (" + detectedArch + ")");
@@ -129,7 +145,7 @@ namespace OpenOfficeTabCustomSetup
                 Font = new Font("Segoe UI", 8.5f),
                 ForeColor = Color.FromArgb(95, 99, 104),
                 AutoSize = true,
-                Location = new Point(24, 214)
+                Location = new Point(24, 236)
             };
             Controls.Add(lblDetected);
 
@@ -138,7 +154,7 @@ namespace OpenOfficeTabCustomSetup
                 Text = "Simpan dokumen dan tutup Word, Excel & PowerPoint sebelum memasang.",
                 Font = new Font("Segoe UI", 8.8f),
                 ForeColor = Color.FromArgb(60, 64, 67),
-                Location = new Point(22, 244),
+                Location = new Point(22, 266),
                 Size = new Size(416, 42)
             };
             Controls.Add(lblStatus);
@@ -146,7 +162,7 @@ namespace OpenOfficeTabCustomSetup
             btnInstall = new Button
             {
                 Text = "Pasang / Perbarui",
-                Location = new Point(22, 296),
+                Location = new Point(22, 320),
                 Size = new Size(200, 38),
                 BackColor = Color.FromArgb(16, 124, 65),
                 ForeColor = Color.White,
@@ -161,7 +177,7 @@ namespace OpenOfficeTabCustomSetup
             btnUninstall = new Button
             {
                 Text = "Hapus Instalasi",
-                Location = new Point(238, 296),
+                Location = new Point(238, 320),
                 Size = new Size(200, 38),
                 BackColor = Color.White,
                 ForeColor = Color.FromArgb(60, 64, 67),
