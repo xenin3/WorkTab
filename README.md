@@ -1,28 +1,26 @@
-# openOfficeTab
+# WorkTab
 
-Add-in tab dokumen gratis dan open-source (Native C++) untuk **Microsoft Word, Excel, dan PowerPoint** di Windows, dengan tampilan tab bergaya **Office Tab modern**.
+Add-in tab dokumen gratis dan open-source (Native C++) untuk **Microsoft Word, Excel, dan PowerPoint** di Windows, dengan tampilan tab bergaya modern yang ringkas dan nyaman untuk produktivitas kerja harian.
 
 > **Unduh Paket Instalasi Siap Pakai (`.zip`):**
-> Buka halaman **[Releases Terbaru](https://github.com/xenin3/openOfficeTab/releases/latest)** lalu unduh `openOfficeTab-v0.3.1.zip` (mendukung Office 64-bit & 32-bit, tanpa hak Admin).
+> Buka halaman **[Releases Terbaru](https://github.com/xenin3/WorkTab/releases/latest)** lalu unduh `WorkTab-v1.0.0.zip` (mendukung Office 64-bit & 32-bit, tanpa hak Admin).
 
 ---
 
 ## Fitur & Tampilan Utama
 
-Dirancang agar ringkas, rapi, dan nyaman untuk penggunaan harian:
-
-* **Bentuk tab trapesium miring** ala Office Tab modern dengan sudut atas membulat dan sambungan antar-tab yang rapat.
+* **Bentuk tab trapesium miring** yang modern dengan sudut atas membulat dan sambungan antar-tab yang rapat.
 * **Kontras tab aktif yang jelas:** Tab aktif berwarna putih bersih (menyatu dengan area kerja/Formula Bar) dengan **garis aksen tipis di atas** (hijau di Excel, biru di Word, oranye-merah di PowerPoint) dan teks **Bold**, sementara tab tidak aktif berwarna abu-abu lembut.
 * **Teks 2 baris otomatis dengan elipsis (`…`):** Judul file panjang otomatis terlipat hingga 2 baris rata tengah dengan pemotongan kata yang rapi, menggunakan font `Segoe UI` yang ringkas.
-* **Bar lebih bersih:** Tombol dropdown daftar dokumen (`∨`) dan tombol menu (`…`) dihilangkan — menyisakan **tombol `+` berbentuk jajaran genjang miring** untuk membuat dokumen baru. Semua pengaturan tetap bisa diakses melalui **tab `openOfficeTab` di Ribbon** dan **klik kanan pada tab**.
-* **Perbaikan detail interaksi:** Garis vertikal saat hover di tepi tab dihilangkan (kursor `↔` tetap aktif untuk resize), tooltip tombol `+` berbahasa Indonesia (`"Dokumen baru"`), dan area kosong bebas tooltip yang mengganggu.
-* **Paket instalasi ringan & aman:** `openOfficeTab-v0.3.1.zip` berisi DLL transparan (`x64` & `x86`) beserta `Install.cmd` dan `Uninstall.cmd` (tanpa Management Center / auto-updater).
+* **Bar bersih & fokus:** Hanya menampilkan tab dokumen dan **tombol `+` berbentuk jajaran genjang miring** untuk membuat dokumen baru. Pengaturan tambahan tetap tersedia melalui **tab `WorkTab` di Ribbon** dan **klik kanan pada tab**.
+* **Tooltip ramah & tidak mengganggu:** Tooltip tombol `+` berbahasa Indonesia (`"Dokumen baru"`), tooltip tab menampilkan lokasi file lengkap, dan area kosong bebas tooltip.
+* **Paket instalasi ringan & aman:** `WorkTab-v1.0.0.zip` berisi DLL transparan (`x64` & `x86`) beserta `Install.cmd` dan `Uninstall.cmd` tanpa aplikasi latar belakang tambahan.
 
 ---
 
 ## Cara Instalasi
 
-1. Unduh **`openOfficeTab-v0.3.1.zip`** dari halaman **[Releases](https://github.com/xenin3/openOfficeTab/releases/latest)** lalu **ekstrak seluruh isinya** ke sebuah folder.
+1. Unduh **`WorkTab-v1.0.0.zip`** dari halaman **[Releases](https://github.com/xenin3/WorkTab/releases/latest)** lalu **ekstrak seluruh isinya** ke sebuah folder.
 2. Simpan semua pekerjaan Anda dan **tutup penuh Word, Excel, dan PowerPoint**.
 3. Klik 2x **`Install.cmd`** (otomatis mendeteksi Office 64-bit/32-bit, tanpa hak Admin).
 4. Buka kembali Word, Excel, atau PowerPoint — tab dokumen akan muncul tepat di bawah Ribbon.
@@ -48,5 +46,5 @@ Tutup semua aplikasi Office, lalu klik 2x **`Uninstall.cmd`** dari folder hasil 
 
 ## Kredit & Lisensi
 
-* Proyek ini dikembangkan berbasis **[xlennart/openOfficeTab](https://github.com/xlennart/openOfficeTab)** dengan lisensi **[MIT License](LICENSE)**.
-* Tidak berafiliasi dengan Microsoft maupun ExtendOffice (Office Tab).
+* Dikembangkan oleh **Firman**, berbasis proyek open-source **[xlennart/openOfficeTab](https://github.com/xlennart/openOfficeTab)** di bawah lisensi **[MIT License](LICENSE)**.
+* Tidak berafiliasi dengan Microsoft maupun ExtendOffice.

@@ -34,14 +34,14 @@ function Detect-OfficeArch {
 $arch = Detect-OfficeArch
 Write-Host "Arsitektur Office terdeteksi: $arch" -ForegroundColor Cyan
 
-$srcDll = Join-Path $SourceRoot "$arch\openOfficetab.dll"
+$srcDll = Join-Path $SourceRoot "$arch\WorkTab.dll"
 if (-not (Test-Path -LiteralPath $srcDll)) {
     throw "File DLL tidak ditemukan: $srcDll. Pastikan seluruh isi ZIP sudah diekstrak sebelum menjalankan Install.cmd."
 }
 
-$destDir = Join-Path $env:LOCALAPPDATA "openOfficetab\bin\v0.3.1\$arch"
+$destDir = Join-Path $env:LOCALAPPDATA "WorkTab\bin\v1.0.0\$arch"
 New-Item -ItemType Directory -Force -Path $destDir | Out-Null
-$destDll = Join-Path $destDir 'openOfficetab.dll'
+$destDll = Join-Path $destDir 'WorkTab.dll'
 
 Copy-Item -LiteralPath $srcDll -Destination $destDll -Force
 try { Unblock-File -LiteralPath $destDll } catch {}
@@ -59,6 +59,6 @@ foreach ($app in 'Word', 'Excel', 'PowerPoint') {
 }
 
 Write-Host ""
-Write-Host "[OK] openOfficeTab v0.3.1 ($arch) berhasil dipasang!" -ForegroundColor Green
+Write-Host "[OK] WorkTab v1.0.0 ($arch) berhasil dipasang!" -ForegroundColor Green
 Write-Host "Lokasi: $destDll"
 Write-Host "Silakan buka Word, Excel, atau PowerPoint Anda."

@@ -36,7 +36,7 @@ struct Dialog {
         SetWindowSubclass(child, dialogui::controlProc, 1, 0);
     }
     void heading(HWND dialog, const wchar_t* title, const wchar_t* subtitle = nullptr) const {
-        SetWindowTextW(dialog, L"openOfficeTab");
+        SetWindowTextW(dialog, L"WorkTab");
         control(dialog, L"STATIC", tr(title), SS_NOPREFIX, titleId);
         if (subtitle) control(dialog, L"STATIC", tr(subtitle), SS_NOPREFIX, subtitleId);
     }

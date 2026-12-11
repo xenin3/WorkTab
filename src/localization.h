@@ -97,7 +97,7 @@ inline constexpr Entry entries[]={
     {L"加载诊断…",L"Loading diagnostics…",L"Diagnostic du chargement"},{L"导出脱敏诊断…",L"Export sanitized diagnostics…",L"Exporter les diagnostics nettoyés…"},
     {L"恢复标签栏与窗口",L"Recover tabs and windows",L"Récupérer les onglets et les fenêtres"},
     {L"打开文档…",L"Open document…",L"Ouvrir un document…"},{L"打开日志与设置文件夹",L"Open logs and settings folder",L"Ouvrir le dossier des journaux et des paramètres"},
-    {L"关于 openOfficeTab",L"About openOfficeTab",L"À propos d’openOfficeTab"},
+    {L"关于 openOfficeTab",L"About WorkTab",L"À propos de WorkTab"},
     {L"融入应用背景（浅灰开口标签）",L"Blend with application (open-edge tabs)",L"Intégré à l’application (onglets intégrés)"},
     {L"独立标签栏（白色圆角面板）",L"Separate tab bar (rounded panel)",L"Barre d’onglets séparée (onglets séparés)"},
     {L"独立标签栏（灰色背景）",L"Separate tab bar (gray background)",L"Barre d’onglets séparée (fond gris)"},
@@ -111,10 +111,10 @@ inline constexpr Entry entries[]={
     {L"关闭本组全部文档",L"Close all documents in this group",L"Fermer tous les documents de ce groupe"},
     {L"点击窗口关闭按钮时",L"When clicking the window close button",L"Lors d’un clic sur le bouton de fermeture de la fenêtre"},
     {L"标签外观",L"Tab appearance",L"Apparence des onglets"},
-    {L"openOfficeTab 0.3.1-beta.2\n永久免费 · MIT 开源\nWord / Excel / PowerPoint\n\n浏览器圆角标签 · 原生 Office 文档与保存流程\n拖动排序，中键关闭，右键更多操作。\n\n标签锁定仅防止标签栏误关，不替代 Office 文档保护。",L"openOfficeTab 0.3.1-beta.2\nFree and open source · MIT\nWord / Excel / PowerPoint\n\nBrowser-style tabs with Office's native documents and save flow.\nDrag to reorder, middle-click to close, right-click for more.\n\nTab locking prevents accidental tab-bar closes; it is not document protection.",L"openOfficeTab 0.3.1-beta.2\nGratuit et open source · MIT\nWord / Excel / PowerPoint\n\nDes onglets façon navigateur, avec les documents et l’enregistrement natifs d’Office.\nGlissez pour réorganiser, cliquez avec le bouton central pour fermer, clic droit pour plus d’options.\n\nLe verrouillage d’un onglet empêche seulement les fermetures accidentelles depuis la barre d’onglets ; ce n’est pas une protection du document."},
+    {L"openOfficeTab 0.3.1-beta.2\n永久免费 · MIT 开源\nWord / Excel / PowerPoint\n\n浏览器圆角标签 · 原生 Office 文档与保存流程\n拖动排序，中键关闭，右键更多操作。\n\n标签锁定仅防止标签栏误关，不替代 Office 文档保护。",L"WorkTab v1.0.0\nDibuat oleh: Firman · MIT License\nWord / Excel / PowerPoint\n\nTab dokumen modern dengan dokumen dan proses simpan bawaan Office.\nGeser untuk urutkan, klik tengah untuk tutup, klik kanan untuk opsi lainnya.",L"WorkTab v1.0.0\nPar Firman · MIT\nWord / Excel / PowerPoint\n\nOnglets de documents natifs pour Office."},
     {L"文档标签",L"Document tabs",L"Onglets de documents"},
     {L"openOfficeTab · + 新建 · ▾ 文档列表 · ⋯ 设置\n拖动排序，中键关闭，右键更多操作",L"openOfficeTab · + New · ▾ Document list · ⋯ Settings\nDrag to reorder, middle-click to close, right-click for more",L"openOfficeTab · + Nouveau · ▾ Liste des documents · ⋯ Paramètres\nGlissez pour réorganiser, clic central pour fermer, clic droit pour plus d’options"},
-    {L"openOfficeTab 标签栏",L"openOfficeTab tab bar",L"Barre d’onglets openOfficeTab"},
+    {L"openOfficeTab 标签栏",L"WorkTab tab bar",L"Barre d’onglets WorkTab"},
     {L"关闭文档窗口",L"Close document window",L"Fermer la fenêtre du document"},
     {L"此窗口所在的标签组有 ",L"This tab group contains ",L"Ce groupe d’onglets contient "},{L" 个文档。",L" documents.",L" documents."},
     {L"关闭当前文档，还是关闭本组全部文档？",L"Close this document or the whole group?",L"Fermer ce document ou tout le groupe ?"},
@@ -153,6 +153,6 @@ inline constexpr RibbonLabel ribbonLabels[]={
 };
 inline const wchar_t* ribbonLabel(int language,const std::wstring& id){
     for(const auto& entry:ribbonLabels)if(id==entry.id)return text(language,entry.key);
-    return L"openOfficeTab";
+    return L"WorkTab";
 }
 }

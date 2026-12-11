@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
-title openOfficeTab v0.3.1 — Hapus Instalasi
+title WorkTab v1.0.0 — Hapus Instalasi
 echo ============================================================
-echo   openOfficeTab v0.3.1 — Hapus Instalasi
+echo   WorkTab v1.0.0 — Hapus Instalasi
 echo   Dibuat oleh: Firman
 echo ============================================================
 echo.

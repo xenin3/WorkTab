@@ -60,7 +60,7 @@ inline INT_PTR CALLBACK closeProc(HWND dialog, UINT message, WPARAM wp, LPARAM l
     if (message == WM_INITDIALOG) {
         choice = (Choice*)lp;
         SetWindowLongPtrW(dialog, DWLP_USER, lp);
-        SetWindowTextW(dialog, L"openOfficeTab");
+        SetWindowTextW(dialog, L"WorkTab");
         auto tr = [&](const wchar_t* text) { return i18n::text(choice->language, text); };
         auto control = [&](const wchar_t* type, const wchar_t* text, DWORD style, int id) {
             return CreateWindowExW(0, type, text, WS_CHILD | WS_VISIBLE | style, 0, 0, 0, 0,

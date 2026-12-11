@@ -1,12 +1,12 @@
-name: Build openOfficeTab DLL & Setup EXE
+name: Build WorkTab ZIP Release
 on:
   push:
-    branches: [ main, custom-officetab-ui ]
+    branches: [ main ]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build-dll:
+  build-worktab:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -18,41 +18,21 @@ jobs:
       - name: Verify native DLL exports
         shell: pwsh
         run: ./tests/native-payload-test.ps1
-      - name: Build lightweight self-contained Setup EXE
+      - name: Package WorkTab-v1.0.0.zip
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path 'delivery', 'build/installer-custom' | Out-Null
-
-          function Compress-GZip([string]$inFile, [string]$outFile) {
-            $inputStream = [System.IO.File]::OpenRead($inFile)
-            try {
-              $outputStream = [System.IO.File]::Create($outFile)
-              try {
-                $gzip = New-Object System.IO.Compression.GZipStream($outputStream, [System.IO.Compression.CompressionLevel]::Optimal)
-                try { $inputStream.CopyTo($gzip) } finally { $gzip.Dispose() }
-              } finally { $outputStream.Dispose() }
-            } finally { $inputStream.Dispose() }
-          }
-
-          Compress-GZip 'dist/x64/openOfficetab.dll' 'build/installer-custom/openOfficetab.x64.dll.gz'
-          Compress-GZip 'dist/x86/openOfficetab.dll' 'build/installer-custom/openOfficetab.x86.dll.gz'
-
-          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-          if (-not (Test-Path $csc)) { throw "csc.exe not found at $csc" }
-
-          & $csc /nologo /target:winexe /optimize+ /platform:anycpu `
-            '/out:delivery\openOfficeTab-Setup.exe' `
-            /reference:System.Windows.Forms.dll `
-            /reference:System.Drawing.dll `
-            '/resource:build\installer-custom\openOfficetab.x64.dll.gz,openOfficetab.x64.dll.gz' `
-            '/resource:build\installer-custom\openOfficetab.x86.dll.gz,openOfficetab.x86.dll.gz' `
-            'installer-custom\Program.cs'
-          if ($LASTEXITCODE -ne 0) { throw "Installer build failed with exit code $LASTEXITCODE" }
-
-          Copy-Item 'dist/x64/openOfficetab.dll' 'delivery/openOfficetab-x64.dll' -Force
-          Copy-Item 'dist/x86/openOfficetab.dll' 'delivery/openOfficetab-x86.dll' -Force
-
+          New-Item -ItemType Directory -Force -Path 'delivery', 'build/zip-stage/x64', 'build/zip-stage/x86', 'build/zip-stage/scripts' | Out-Null
+          Copy-Item 'installer-zip/Install.cmd' 'build/zip-stage/Install.cmd' -Force
+          Copy-Item 'installer-zip/Uninstall.cmd' 'build/zip-stage/Uninstall.cmd' -Force
+          Copy-Item 'installer-zip/README.txt' 'build/zip-stage/README.txt' -Force
+          Copy-Item 'installer-zip/scripts/install-zip.ps1' 'build/zip-stage/scripts/install-zip.ps1' -Force
+          Copy-Item 'installer-zip/scripts/uninstall-zip.ps1' 'build/zip-stage/scripts/uninstall-zip.ps1' -Force
+          Copy-Item 'dist/x64/openOfficetab.dll' 'build/zip-stage/x64/WorkTab.dll' -Force
+          Copy-Item 'dist/x86/openOfficetab.dll' 'build/zip-stage/x86/WorkTab.dll' -Force
+          Compress-Archive -Path 'build/zip-stage/*' -DestinationPath 'delivery/WorkTab-v1.0.0.zip' -CompressionLevel Optimal
+          Copy-Item 'dist/x64/openOfficetab.dll' 'delivery/WorkTab-x64.dll' -Force
+          Copy-Item 'dist/x86/openOfficetab.dll' 'delivery/WorkTab-x86.dll' -Force
           $hashes = Get-ChildItem 'delivery/*' -File | Sort-Object Name | ForEach-Object {
             $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$h  $($_.Name)"
@@ -61,5 +41,5 @@ jobs:
           Get-Content 'delivery/SHA256SUMS.txt'
       - uses: actions/upload-artifact@v4
         with:
-          name: openOfficetab-release
+          name: worktab-release
           path: delivery/*

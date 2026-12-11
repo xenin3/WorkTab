@@ -7,10 +7,16 @@ if ($running) {
     exit 1
 }
 
-foreach ($sub in @('openOfficetab\bin\v0.3.1', 'openOfficetab\bin\custom-officetab')) {
-    $rootDir = Join-Path $env:LOCALAPPDATA $sub
+$candidates = @(
+    @{ Root = 'WorkTab\bin\v1.0.0'; Dll = 'WorkTab.dll' },
+    @{ Root = 'openOfficetab\bin\v0.3.1'; Dll = 'openOfficetab.dll' },
+    @{ Root = 'openOfficetab\bin\custom-officetab'; Dll = 'openOfficetab.dll' }
+)
+
+foreach ($c in $candidates) {
+    $rootDir = Join-Path $env:LOCALAPPDATA $c.Root
     foreach ($arch in @('x64', 'x86')) {
-        $dllPath = Join-Path $rootDir "$arch\openOfficetab.dll"
+        $dllPath = Join-Path $rootDir "$arch\$($c.Dll)"
         if (Test-Path -LiteralPath $dllPath) {
             $regsvr = Join-Path $env:WINDIR ($(if ($arch -eq 'x64') { 'System32' } else { 'SysWOW64' }) + '\regsvr32.exe')
             try { Start-Process -FilePath $regsvr -ArgumentList @('/s', '/u', '/n', '/i:user', ('"' + $dllPath + '"')) -WindowStyle Hidden -Wait | Out-Null } catch {}
@@ -28,4 +34,4 @@ foreach ($app in 'Word', 'Excel', 'PowerPoint') {
     }
 }
 
-Write-Host "[OK] openOfficeTab berhasil dihapus dari Word, Excel, dan PowerPoint." -ForegroundColor Green
+Write-Host "[OK] WorkTab berhasil dihapus dari Word, Excel, dan PowerPoint." -ForegroundColor Green
