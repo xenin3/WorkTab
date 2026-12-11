@@ -42,12 +42,12 @@ jobs:
           if (-not (Test-Path $csc)) { throw "csc.exe not found at $csc" }
 
           & $csc /nologo /target:winexe /optimize+ /platform:anycpu `
-            /out:delivery/openOfficeTab-Custom-Setup.exe `
+            '/out:delivery\openOfficeTab-Custom-Setup.exe' `
             /reference:System.Windows.Forms.dll `
             /reference:System.Drawing.dll `
-            /resource:build/installer-custom/openOfficetab.x64.dll.gz,openOfficetab.x64.dll.gz `
-            /resource:build/installer-custom/openOfficetab.x86.dll.gz,openOfficetab.x86.dll.gz `
-            installer-custom/Program.cs
+            '/resource:build\installer-custom\openOfficetab.x64.dll.gz,openOfficetab.x64.dll.gz' `
+            '/resource:build\installer-custom\openOfficetab.x86.dll.gz,openOfficetab.x86.dll.gz' `
+            'installer-custom\Program.cs'
           if ($LASTEXITCODE -ne 0) { throw "Installer build failed with exit code $LASTEXITCODE" }
 
           Copy-Item 'dist/x64/openOfficetab.dll' 'delivery/openOfficetab-x64.dll' -Force
