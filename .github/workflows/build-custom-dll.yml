@@ -1,0 +1,25 @@
+name: Build Custom OfficeTab DLL
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-dll:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build native add-in (x64 & x86)
+        shell: pwsh
+        run: |
+          ./scripts/build.ps1 -Architecture x64
+          ./scripts/build.ps1 -Architecture x86
+      - name: Verify native DLL exports
+        shell: pwsh
+        run: ./tests/native-payload-test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openOfficetab-custom-dll
+          path: |
+            dist/x64/openOfficetab.dll
+            dist/x86/openOfficetab.dll
