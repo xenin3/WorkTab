@@ -1,6 +1,7 @@
-name: Build Custom OfficeTab DLL
+name: Build Custom OfficeTab DLL & Setup EXE
 on:
   push:
+    branches: [ main, custom-officetab-ui ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,9 +18,48 @@ jobs:
       - name: Verify native DLL exports
         shell: pwsh
         run: ./tests/native-payload-test.ps1
+      - name: Build lightweight self-contained Setup EXE
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'delivery', 'build/installer-custom' | Out-Null
+
+          function Compress-GZip([string]$inFile, [string]$outFile) {
+            $inputStream = [System.IO.File]::OpenRead($inFile)
+            try {
+              $outputStream = [System.IO.File]::Create($outFile)
+              try {
+                $gzip = New-Object System.IO.Compression.GZipStream($outputStream, [System.IO.Compression.CompressionLevel]::Optimal)
+                try { $inputStream.CopyTo($gzip) } finally { $gzip.Dispose() }
+              } finally { $outputStream.Dispose() }
+            } finally { $inputStream.Dispose() }
+          }
+
+          Compress-GZip 'dist/x64/openOfficetab.dll' 'build/installer-custom/openOfficetab.x64.dll.gz'
+          Compress-GZip 'dist/x86/openOfficetab.dll' 'build/installer-custom/openOfficetab.x86.dll.gz'
+
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          if (-not (Test-Path $csc)) { throw "csc.exe not found at $csc" }
+
+          & $csc /nologo /target:winexe /optimize+ /platform:anycpu `
+            /out:delivery/openOfficeTab-Custom-Setup.exe `
+            /reference:System.Windows.Forms.dll `
+            /reference:System.Drawing.dll `
+            /resource:build/installer-custom/openOfficetab.x64.dll.gz,openOfficetab.x64.dll.gz `
+            /resource:build/installer-custom/openOfficetab.x86.dll.gz,openOfficetab.x86.dll.gz `
+            installer-custom/Program.cs
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed with exit code $LASTEXITCODE" }
+
+          Copy-Item 'dist/x64/openOfficetab.dll' 'delivery/openOfficetab-x64.dll' -Force
+          Copy-Item 'dist/x86/openOfficetab.dll' 'delivery/openOfficetab-x86.dll' -Force
+
+          $hashes = Get-ChildItem 'delivery/*' -File | Sort-Object Name | ForEach-Object {
+            $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $($_.Name)"
+          }
+          [System.IO.File]::WriteAllLines('delivery/SHA256SUMS.txt', $hashes)
+          Get-Content 'delivery/SHA256SUMS.txt'
       - uses: actions/upload-artifact@v4
         with:
-          name: openOfficetab-custom-dll
-          path: |
-            dist/x64/openOfficetab.dll
-            dist/x86/openOfficetab.dll
+          name: openOfficetab-custom-release
+          path: delivery/*
