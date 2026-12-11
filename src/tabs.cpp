@@ -129,16 +129,16 @@ HRESULT Tabs::TranslateAccelerator(LPMSG m){
 }
 unsigned long long Tabs::at(POINT p)const{for(auto& x:hit)if(PtInRect(&x.second,p))return x.first;return 0;}
 std::wstring Tabs::hintAt(POINT p)const{
-    auto view=session?session->find(at(p)):nullptr;if(view)return view->path.empty()?view->title:view->path;
-    int language=session?session->language():0;
-    if(PtInRect(&addRect,p))return i18n::text(language,L"新建文档");
-    return i18n::text(language,L"openOfficeTab · + 新建 · 拖动排序，中键关闭，右键更多操作");
+    auto view=session?session->find(at(p)):nullptr;
+    if(view)return view->path.empty()?view->title:view->path;
+    if(PtInRect(&addRect,p))return L"Dokumen baru";
+    return L"";
 }
 static bool showsClose(const RECT& r,int scale){return r.right-r.left>=MulDiv(tablayout::closeMinWidth,scale,96);}
 static RECT closeButtonRect(const RECT& r,int scale){
-    int slant=MulDiv(7,scale,96);
-    int size=MulDiv(16,scale,96);
-    int right=r.right-slant-MulDiv(4,scale,96);
+    int slant=MulDiv(6,scale,96);
+    int size=MulDiv(14,scale,96);
+    int right=r.right-slant-MulDiv(2,scale,96);
     int cy=(r.top+r.bottom)/2;
     return RECT{right-size,cy-size/2,right,cy-size/2+size};
 }
@@ -170,10 +170,6 @@ void Tabs::finishResize(bool cancel){
 static void fill(HDC d,RECT r,COLORREF c){HBRUSH b=CreateSolidBrush(c);FillRect(d,&r,b);DeleteObject(b);}
 static void text(HDC d,std::wstring s,RECT r,COLORREF c,UINT flags=DT_SINGLELINE|DT_VCENTER|DT_END_ELLIPSIS|DT_NOPREFIX){SetTextColor(d,c);DrawTextW(d,s.c_str(),(int)s.size(),&r,flags);}
 static Gdiplus::Color color(COLORREF c,BYTE alpha=255){return Gdiplus::Color(alpha,GetRValue(c),GetGValue(c),GetBValue(c));}
-static COLORREF blendColor(COLORREF base,COLORREF tint,int weightPercent){
-    int w=std::clamp(weightPercent,0,100),inv=100-w;
-    return RGB((GetRValue(base)*inv+GetRValue(tint)*w)/100,(GetGValue(base)*inv+GetGValue(tint)*w)/100,(GetBValue(base)*inv+GetBValue(tint)*w)/100);
-}
 static void rounded(HDC d,RECT r,int diameter,COLORREF bg,COLORREF border,bool outline=false){
     using namespace Gdiplus;
     if(r.right<=r.left||r.bottom<=r.top)return;
@@ -183,19 +179,19 @@ static void rounded(HDC d,RECT r,int diameter,COLORREF bg,COLORREF border,bool o
     path.AddArc(x,y,a,a,180,90);path.AddArc(x+w-a,y,a,a,270,90);path.AddArc(x+w-a,y+h-a,a,a,0,90);path.AddArc(x,y+h-a,a,a,90,90);path.CloseFigure();
     SolidBrush brush(color(bg));g.FillPath(&brush,&path);if(outline){Pen pen(color(border),1.f);g.DrawPath(&pen,&path);}
 }
-// Office Tab v19 style slanted trapezoid tab with smooth rounded top corners.
-static void trapezoidTab(HDC d,RECT r,int slant,int topRadius,COLORREF bg,COLORREF border,bool openBottom,bool towardTop){
+// Office Tab v19 style slanted trapezoid tab with smooth rounded top corners and optional top accent.
+static void trapezoidTab(HDC d,RECT r,int slant,int topRadius,COLORREF bg,COLORREF border,bool openBottom,bool towardTop,bool drawAccent,COLORREF accentCol,int scale){
     using namespace Gdiplus;
     if(r.right<=r.left||r.bottom<=r.top)return;
     Graphics g(d);g.SetSmoothingMode(SmoothingModeAntiAlias);
     if(towardTop){g.TranslateTransform(0.f,(REAL)(r.top+r.bottom));g.ScaleTransform(1.f,-1.f);}
     REAL x=(REAL)r.left+.5f,y=(REAL)r.top+.5f;
     REAL w=(REAL)(r.right-r.left)-1.f,h=(REAL)(r.bottom-r.top);
-    REAL s=std::min((REAL)slant,w*0.28f);
+    REAL s=std::min((REAL)slant,w*0.26f);
     REAL rad=std::min((REAL)topRadius,std::min(h*0.35f,(w-2.f*s)*0.35f));
     if(rad<2.f)rad=2.f;
     REAL botY=openBottom?(y+h):(y+h-1.f);
-    REAL foot=std::min(3.f,s*0.35f);
+    REAL foot=std::min(4.f,s*0.45f);
 
     GraphicsPath fillPath;
     fillPath.AddLine(x-foot,botY,x+s-rad*0.25f,y+rad*0.85f);
@@ -219,6 +215,16 @@ static void trapezoidTab(HDC d,RECT r,int slant,int topRadius,COLORREF bg,COLORR
     Pen pen(color(border),1.f);
     pen.SetLineJoin(LineJoinRound);
     g.DrawPath(&pen,&strokePath);
+
+    if(drawAccent){
+        REAL thick=std::max(2.f,(REAL)scale/96.f*2.f);
+        REAL ax1=x+s+rad*0.65f,ax2=x+w-s-rad*0.65f;
+        if(ax2>ax1+4.f){
+            Pen accentPen(color(accentCol),thick);
+            accentPen.SetStartCap(LineCapRound);accentPen.SetEndCap(LineCapRound);
+            g.DrawLine(&accentPen,ax1,y+thick*0.5f,ax2,y+thick*0.5f);
+        }
+    }
 }
 // Slanted parallelogram "+" button matching the trapezoid tab angle.
 static void drawParallelogramAdd(HDC d,RECT r,int scale,COLORREF fillCol,COLORREF borderCol,COLORREF plusCol){
@@ -227,7 +233,7 @@ static void drawParallelogramAdd(HDC d,RECT r,int scale,COLORREF fillCol,COLORRE
     Graphics g(d);g.SetSmoothingMode(SmoothingModeAntiAlias);
     REAL x=(REAL)r.left+.5f,y=(REAL)r.top+.5f;
     REAL w=(REAL)(r.right-r.left)-1.f,h=(REAL)(r.bottom-r.top)-1.f;
-    REAL slant=(REAL)MulDiv(5,scale,96);
+    REAL slant=(REAL)MulDiv(6,scale,96);
     PointF pts[4]={
         {x,y},
         {x+w-slant,y},
@@ -255,44 +261,66 @@ static void drawCloseGlyph(HDC d,RECT r,int scale,COLORREF fg,bool hovered,bool 
     Graphics g(d);g.SetSmoothingMode(SmoothingModeAntiAlias);
     REAL cx=(REAL)(r.left+r.right)*0.5f,cy=(REAL)(r.top+r.bottom)*0.5f;
     if(hovered){
-        REAL dia=(REAL)MulDiv(15,scale,96);
-        SolidBrush hb(color(dark?RGB(82,82,82):RGB(218,220,222)));
+        REAL dia=(REAL)MulDiv(14,scale,96);
+        SolidBrush hb(color(dark?RGB(82,82,82):RGB(224,226,228)));
         g.FillEllipse(&hb,cx-dia*0.5f,cy-dia*0.5f,dia,dia);
     }
     REAL arm=(REAL)MulDiv(3,scale,96);
-    REAL stroke=std::max(1.0f,(REAL)scale/96.f*1.15f);
+    REAL stroke=std::max(1.0f,(REAL)scale/96.f*1.1f);
     Pen pen(color(fg),stroke);
     pen.SetStartCap(LineCapRound);pen.SetEndCap(LineCapRound);
     g.DrawLine(&pen,cx-arm,cy-arm,cx+arm,cy+arm);
     g.DrawLine(&pen,cx+arm,cy-arm,cx-arm,cy+arm);
 }
+static int textWidthPx(HDC d,const std::wstring& s){
+    if(s.empty())return 0;
+    SIZE sz{};GetTextExtentPoint32W(d,s.c_str(),(int)s.size(),&sz);
+    return (int)sz.cx;
+}
 static void drawTabTitle(HDC d,const std::wstring& title,RECT label,COLORREF fg){
-    if(label.right<=label.left||label.bottom<=label.top)return;
+    if(label.right<=label.left||label.bottom<=label.top||title.empty())return;
     SetTextColor(d,fg);
-    SIZE single{};
-    GetTextExtentPoint32W(d,title.c_str(),(int)title.size(),&single);
     int availW=label.right-label.left;
-    if(single.cx<=availW){
-        DrawTextW(d,title.c_str(),(int)title.size(),&label,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_END_ELLIPSIS|DT_NOPREFIX);
+    if(textWidthPx(d,title)<=availW){
+        DrawTextW(d,title.c_str(),(int)title.size(),&label,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX);
         return;
     }
-    // Wrap up to 2 centered lines (Office Tab style).
-    RECT calc=label;
-    int measured=DrawTextW(d,title.c_str(),(int)title.size(),&calc,DT_CALCRECT|DT_WORDBREAK|DT_CENTER|DT_EDITCONTROL|DT_NOPREFIX);
+    // Split cleanly into up to 2 centered lines with natural separator breaks and ellipsis on line 2.
+    size_t fit=1;
+    while(fit<title.size()&&textWidthPx(d,title.substr(0,fit+1))<=availW)fit++;
+    size_t split=fit;
+    size_t minBreak=fit/2;
+    for(size_t i=fit;i>minBreak;i--){
+        wchar_t ch=title[i-1];
+        if(ch==L' '||ch==L'-'||ch==L'_'||ch==L'.'){split=i;break;}
+    }
+    std::wstring line1=title.substr(0,split);
+    while(!line1.empty()&&line1.back()==L' ')line1.pop_back();
+    size_t restStart=split;
+    while(restStart<title.size()&&title[restStart]==L' ')restStart++;
+    std::wstring line2=restStart<title.size()?title.substr(restStart):L"";
+    if(!line2.empty()&&textWidthPx(d,line2)>availW){
+        const std::wstring ell=L"\u2026";
+        while(!line2.empty()&&textWidthPx(d,line2+ell)>availW)line2.pop_back();
+        while(!line2.empty()&&line2.back()==L' ')line2.pop_back();
+        line2+=ell;
+    }
+    if(line2.empty()){
+        DrawTextW(d,line1.c_str(),(int)line1.size(),&label,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_END_ELLIPSIS|DT_NOPREFIX);
+        return;
+    }
     TEXTMETRICW tm{};GetTextMetricsW(d,&tm);
-    int lineH=std::max(1,(int)tm.tmHeight);
-    int maxH=std::min((int)(label.bottom-label.top),lineH*2+2);
-    int drawH=std::min(measured,maxH);
-    int top=label.top+std::max(0,((int)(label.bottom-label.top)-drawH)/2);
-    RECT drawRect{label.left,top,label.right,top+drawH};
-    int saved=SaveDC(d);
-    IntersectClipRect(d,drawRect.left,drawRect.top,drawRect.right,drawRect.bottom);
-    DrawTextW(d,title.c_str(),(int)title.size(),&drawRect,DT_WORDBREAK|DT_CENTER|DT_EDITCONTROL|DT_NOPREFIX);
-    RestoreDC(d,saved);
+    int lineH=std::max(1,(int)tm.tmHeight-1);
+    int totalH=lineH*2;
+    int top=label.top+std::max(0,((int)(label.bottom-label.top)-totalH)/2);
+    RECT r1{label.left,top,label.right,top+lineH};
+    RECT r2{label.left,top+lineH,label.right,top+totalH};
+    DrawTextW(d,line1.c_str(),(int)line1.size(),&r1,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX);
+    DrawTextW(d,line2.c_str(),(int)line2.size(),&r2,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX);
 }
 static HFONT tabFont(int scale,bool bold=false){
     LOGFONTW lf{};
-    lf.lfHeight=-MulDiv(11,scale,96);
+    lf.lfHeight=-MulDiv(21,scale,192);
     lf.lfWeight=bold?FW_BOLD:FW_NORMAL;
     lf.lfQuality=CLEARTYPE_QUALITY;
     wcscpy_s(lf.lfFaceName,L"Segoe UI");
@@ -327,17 +355,17 @@ void Tabs::paint(HDC target,RECT rc){
     if(session&&session->host==Host::Excel)accent=dark?RGB(91,190,137):RGB(16,124,65);
     if(session&&session->host==Host::PowerPoint)accent=dark?RGB(240,141,107):RGB(196,59,28);
 
-    COLORREF barBg=dark?RGB(38,38,38):RGB(243,243,243);
+    COLORREF barBg=dark?RGB(34,34,34):RGB(238,238,238);
     if(session&&session->settings.customBarColor&&!dark)barBg=session->settings.barColor;
-    COLORREF inactiveBg=dark?RGB(46,46,46):RGB(255,255,255);
-    COLORREF hoverBg=dark?RGB(56,56,56):RGB(247,249,248);
-    COLORREF activeBg=dark?RGB(58,58,58):blendColor(RGB(238,240,239),accent,6);
-    COLORREF borderCol=dark?RGB(78,78,78):RGB(212,212,212);
-    COLORREF activeBorder=dark?blendColor(RGB(100,100,100),accent,45):blendColor(RGB(190,190,190),accent,35);
-    COLORREF fgInactive=dark?RGB(215,215,215):RGB(58,58,58);
-    COLORREF fgActive=dark?RGB(250,250,250):RGB(24,24,24);
-    COLORREF closeCol=dark?RGB(165,165,165):RGB(132,132,132);
-    COLORREF closeHoverCol=dark?RGB(245,245,245):RGB(40,40,40);
+    COLORREF inactiveBg=dark?RGB(44,44,44):RGB(244,245,246);
+    COLORREF hoverBg=dark?RGB(52,52,52):RGB(250,250,251);
+    COLORREF activeBg=dark?RGB(60,60,60):RGB(255,255,255);
+    COLORREF borderCol=dark?RGB(74,74,74):RGB(210,212,214);
+    COLORREF activeBorder=dark?RGB(98,98,98):RGB(192,196,200);
+    COLORREF fgInactive=dark?RGB(205,205,205):RGB(78,78,78);
+    COLORREF fgActive=dark?RGB(252,252,252):RGB(24,24,24);
+    COLORREF closeCol=dark?RGB(160,160,160):RGB(132,132,132);
+    COLORREF closeHoverCol=dark?RGB(245,245,245):RGB(36,36,36);
 
     if(contrast){
         barBg=GetSysColor(COLOR_WINDOW);inactiveBg=barBg;hoverBg=barBg;activeBg=GetSysColor(COLOR_HIGHLIGHT);
@@ -347,8 +375,9 @@ void Tabs::paint(HDC target,RECT rc){
     }
 
     int scale=dpi(hwnd);
-    int slant=MulDiv(8,scale,96),topRadius=MulDiv(6,scale,96);
-    int addW=MulDiv(28,scale,96),addReserve=MulDiv(36,scale,96);
+    int slant=MulDiv(7,scale,96),topRadius=MulDiv(6,scale,96);
+    int overlap=MulDiv(3,scale,96);
+    int addW=MulDiv(30,scale,96),addReserve=MulDiv(38,scale,96);
     int leftInset=MulDiv(6,scale,96);
 
     RECT local{0,0,width,height};
@@ -417,13 +446,14 @@ void Tabs::paint(HDC target,RECT rc){
             bool isHover=(!active&&v->id==hover&&!contrast);
             COLORREF bgCol=active?activeBg:(isHover?hoverBg:inactiveBg);
             COLORREF bCol=active?activeBorder:borderCol;
-            trapezoidTab(d,r,slant,topRadius,bgCol,bCol,active,towardTop);
+            RECT drawR{item.slotIndex==0?r.left:r.left-overlap,r.top,r.right+overlap,r.bottom};
+            trapezoidTab(d,drawR,slant,topRadius,bgCol,bCol,active,towardTop,active,accent,scale);
 
             bool showClose=showsClose(r,scale),iconOnly=v->mixedGroup&&r.right-r.left<MulDiv(56,scale,96);
             RECT closeR=closeButtonRect(r,scale);
-            int labelLeft=r.left+slant+MulDiv(4,scale,96);
-            int labelRight=showClose?(closeR.left-MulDiv(2,scale,96)):(r.right-slant-MulDiv(4,scale,96));
-            RECT label{labelLeft,r.top+MulDiv(2,scale,96),std::max(labelLeft,labelRight),r.bottom-MulDiv(2,scale,96)};
+            int labelLeft=r.left+slant+MulDiv(2,scale,96);
+            int labelRight=showClose?(closeR.left-MulDiv(1,scale,96)):(r.right-slant-MulDiv(2,scale,96));
+            RECT label{labelLeft,r.top+MulDiv(3,scale,96),std::max(labelLeft,labelRight),r.bottom-MulDiv(2,scale,96)};
             std::wstring title=std::wstring(v->locked?L"● ":L"")+(v->saved?L"":L"* ")+v->title;
 
             if(v->mixedGroup){
@@ -456,7 +486,8 @@ void Tabs::paint(HDC target,RECT rc){
                 }
             }
 
-            if(v->id==resizing||(cursor.x>=r.right-MulDiv(4,scale,96)&&cursor.x<=r.right+MulDiv(4,scale,96)&&cursor.y>=r.top&&cursor.y<r.bottom)){
+            // Show subtle resize indicator only while actively dragging, never on passive hover.
+            if(v->id==resizing){
                 RECT grip{r.right-std::max(1,MulDiv(1,scale,96)),r.top+MulDiv(6,scale,96),r.right+std::max(1,MulDiv(1,scale,96)),r.bottom-MulDiv(6,scale,96)};
                 fill(d,grip,accent);
             }
@@ -478,17 +509,17 @@ void Tabs::paint(HDC target,RECT rc){
     }
 
     // Only the slanted "+" button is shown (document list "v" and settings "..." are removed).
-    int addLeft=std::min(nextButton+MulDiv(6,scale,96),std::max(0,width-addW-MulDiv(6,scale,96)));
+    int addLeft=std::min(nextButton+MulDiv(5,scale,96),std::max(0,width-addW-MulDiv(6,scale,96)));
     int rowTop=(rows-1)*rowH;
-    int addH=MulDiv(19,scale,96);
-    int addTop=rowTop+std::max(MulDiv(4,scale,96),(rowH-addH)/2+MulDiv(1,scale,96));
+    int addH=MulDiv(21,scale,96);
+    int addTop=rowTop+std::max(MulDiv(5,scale,96),rowH-addH-MulDiv(4,scale,96));
     addRect={addLeft,addTop,addLeft+addW,addTop+addH};
     listRect={0,0,0,0};
     settingsRect={0,0,0,0};
 
     bool addHovered=PtInRect(&addRect,cursor)!=0;
-    COLORREF addFill=addHovered?(dark?RGB(64,64,64):RGB(238,242,240)):(dark?RGB(48,48,48):RGB(255,255,255));
-    COLORREF addBorder=addHovered?(dark?RGB(120,120,120):blendColor(RGB(185,185,185),accent,35)):borderCol;
+    COLORREF addFill=addHovered?(dark?RGB(64,64,64):RGB(255,255,255)):(dark?RGB(46,46,46):RGB(246,247,248));
+    COLORREF addBorder=addHovered?(dark?RGB(120,120,120):activeBorder):borderCol;
     COLORREF addPlus=addHovered?fgActive:closeCol;
     drawParallelogramAdd(d,addRect,scale,addFill,addBorder,addPlus);
 
