@@ -1,9 +1,9 @@
-# openOfficeTab (Custom Office Tab UI)
+# openOfficeTab
 
 Add-in tab dokumen gratis dan open-source (Native C++) untuk **Microsoft Word, Excel, dan PowerPoint** di Windows, dengan tampilan tab bergaya **Office Tab modern**.
 
 > **Unduh Installer Siap Pakai (`.exe`):**
-> Buka halaman **[Releases Terbaru](https://github.com/xenin3/openOfficeTab/releases/latest)** lalu unduh `openOfficeTab-Custom-Setup.exe` (mendukung Office 64-bit & 32-bit, tanpa hak Admin).
+> Buka halaman **[Releases Terbaru](https://github.com/xenin3/openOfficeTab/releases/latest)** lalu unduh `openOfficeTab-Setup.exe` (mendukung Office 64-bit & 32-bit, tanpa hak Admin).
 
 ---
 
@@ -16,21 +16,21 @@ Dirancang agar ringkas, rapi, dan nyaman untuk penggunaan harian:
 * **Teks 2 baris otomatis dengan elipsis (`…`):** Judul file panjang otomatis terlipat hingga 2 baris rata tengah dengan pemotongan kata yang rapi, menggunakan font `Segoe UI` yang ringkas.
 * **Bar lebih bersih:** Tombol dropdown daftar dokumen (`∨`) dan tombol menu (`…`) dihilangkan — menyisakan **tombol `+` berbentuk jajaran genjang miring** untuk membuat dokumen baru. Semua pengaturan tetap bisa diakses melalui **tab `openOfficeTab` di Ribbon** dan **klik kanan pada tab**.
 * **Perbaikan detail interaksi:** Garis vertikal saat hover di tepi tab dihilangkan (kursor `↔` tetap aktif untuk resize), tooltip tombol `+` berbahasa Indonesia (`"Dokumen baru"`), dan area kosong bebas tooltip yang mengganggu.
-* **Installer ringan mandiri:** `openOfficeTab-Custom-Setup.exe` hanya memasang COM Add-in `openOfficetab.dll` (tanpa Management Center / auto-updater agar tampilan custom tidak tertimpa).
+* **Installer ringan mandiri:** `openOfficeTab-Setup.exe` hanya memasang COM Add-in `openOfficetab.dll` (tanpa Management Center / auto-updater).
 
 ---
 
 ## Cara Instalasi
 
-1. Unduh **`openOfficeTab-Custom-Setup.exe`** dari halaman **[Releases](https://github.com/xenin3/openOfficeTab/releases/latest)**.
+1. Unduh **`openOfficeTab-Setup.exe`** dari halaman **[Releases](https://github.com/xenin3/openOfficeTab/releases/latest)**.
 2. Simpan semua pekerjaan Anda dan **tutup penuh Word, Excel, dan PowerPoint**.
-3. Jalankan `openOfficeTab-Custom-Setup.exe`, pilih aplikasi Office yang diinginkan, lalu klik **Pasang / Perbarui**.
+3. Jalankan `openOfficeTab-Setup.exe`, pilih aplikasi Office yang diinginkan, lalu klik **Pasang / Perbarui**.
 4. Buka kembali Word, Excel, atau PowerPoint — tab dokumen akan muncul tepat di bawah Ribbon.
 
 *Catatan: File `.exe` belum memiliki sertifikat code-signing komersial, sehingga Windows SmartScreen mungkin menampilkan peringatan. Anda dapat memeriksa hash file terhadap `SHA256SUMS.txt` atau mem-build ulang langsung lewat GitHub Actions di repo ini.*
 
 ### Hapus Instalasi (Uninstall)
-Tutup semua aplikasi Office, jalankan kembali `openOfficeTab-Custom-Setup.exe`, lalu klik **Hapus Instalasi**.
+Tutup semua aplikasi Office, jalankan kembali `openOfficeTab-Setup.exe`, lalu klik **Hapus Instalasi**.
 
 ---
 

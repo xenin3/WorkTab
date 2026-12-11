@@ -1,4 +1,4 @@
-name: Build Custom OfficeTab DLL & Setup EXE
+name: Build openOfficeTab DLL & Setup EXE
 on:
   push:
     branches: [ main, custom-officetab-ui ]
@@ -42,7 +42,7 @@ jobs:
           if (-not (Test-Path $csc)) { throw "csc.exe not found at $csc" }
 
           & $csc /nologo /target:winexe /optimize+ /platform:anycpu `
-            '/out:delivery\openOfficeTab-Custom-Setup.exe' `
+            '/out:delivery\openOfficeTab-Setup.exe' `
             /reference:System.Windows.Forms.dll `
             /reference:System.Drawing.dll `
             '/resource:build\installer-custom\openOfficetab.x64.dll.gz,openOfficetab.x64.dll.gz' `
@@ -61,5 +61,5 @@ jobs:
           Get-Content 'delivery/SHA256SUMS.txt'
       - uses: actions/upload-artifact@v4
         with:
-          name: openOfficetab-custom-release
+          name: openOfficetab-release
           path: delivery/*

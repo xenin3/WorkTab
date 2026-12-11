@@ -9,12 +9,12 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("openOfficeTab Custom Setup")]
+[assembly: AssemblyTitle("openOfficeTab Setup")]
 [assembly: AssemblyDescription("Tab dokumen bergaya Office Tab modern untuk Word, Excel & PowerPoint")]
 [assembly: AssemblyCompany("Firman")]
-[assembly: AssemblyProduct("openOfficeTab Custom UI")]
-[assembly: AssemblyVersion("0.3.1.1")]
-[assembly: AssemblyFileVersion("0.3.1.1")]
+[assembly: AssemblyProduct("openOfficeTab")]
+[assembly: AssemblyVersion("0.3.1.0")]
+[assembly: AssemblyFileVersion("0.3.1.0")]
 
 namespace OpenOfficeTabCustomSetup
 {
@@ -47,7 +47,7 @@ namespace OpenOfficeTabCustomSetup
 
         public SetupForm()
         {
-            Text = "openOfficeTab Custom v0.3.1-custom.1 — Pemasang";
+            Text = "openOfficeTab v0.3.1 — Pemasang";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -66,7 +66,7 @@ namespace OpenOfficeTabCustomSetup
             };
             var lblTitle = new Label
             {
-                Text = "openOfficeTab (Custom Office Tab UI)",
+                Text = "openOfficeTab",
                 Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(24, 24, 24),
                 AutoSize = true,
@@ -82,7 +82,7 @@ namespace OpenOfficeTabCustomSetup
             };
             var lblMeta = new Label
             {
-                Text = "Dibuat oleh: Firman   |   Versi: v0.3.1-custom.1",
+                Text = "Dibuat oleh: Firman   |   Versi: v0.3.1",
                 Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(16, 124, 65),
                 AutoSize = true,
@@ -290,13 +290,13 @@ namespace OpenOfficeTabCustomSetup
             {
                 btnInstall.Enabled = false;
                 btnUninstall.Enabled = false;
-                lblStatus.Text = "Sedang memasang openOfficeTab Custom...";
+                lblStatus.Text = "Sedang memasang openOfficeTab...";
                 Application.DoEvents();
 
                 var arch = SelectedArchitecture();
                 var resName = arch == "x64" ? "openOfficetab.x64.dll.gz" : "openOfficetab.x86.dll.gz";
                 var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                var targetDir = Path.Combine(localApp, @"openOfficetab\bin\custom-officetab\" + arch);
+                var targetDir = Path.Combine(localApp, @"openOfficetab\bin\v0.3.1\" + arch);
                 Directory.CreateDirectory(targetDir);
                 var dllPath = Path.Combine(targetDir, "openOfficetab.dll");
 
@@ -320,7 +320,7 @@ namespace OpenOfficeTabCustomSetup
                 lblStatus.ForeColor = Color.FromArgb(16, 124, 65);
                 lblStatus.Text = "Berhasil dipasang (" + arch + ")! Silakan buka Word, Excel, atau PowerPoint.";
                 MessageBox.Show(
-                    "openOfficeTab Custom (" + arch + ") berhasil dipasang!\n\nLokasi: " + dllPath + "\n\nSilakan buka kembali Word, Excel, atau PowerPoint Anda.",
+                    "openOfficeTab v0.3.1 (" + arch + ") berhasil dipasang!\n\nLokasi: " + dllPath + "\n\nSilakan buka kembali Word, Excel, atau PowerPoint Anda.",
                     "Instalasi Berhasil",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -359,13 +359,20 @@ namespace OpenOfficeTabCustomSetup
                 Application.DoEvents();
 
                 var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                var customRoot = Path.Combine(localApp, @"openOfficetab\bin\custom-officetab");
-                foreach (var arch in new[] { "x64", "x86" })
+                foreach (var sub in new[] { @"openOfficetab\bin\v0.3.1", @"openOfficetab\bin\custom-officetab" })
                 {
-                    var dllPath = Path.Combine(customRoot, arch, "openOfficetab.dll");
-                    if (File.Exists(dllPath))
+                    var rootDir = Path.Combine(localApp, sub);
+                    foreach (var arch in new[] { "x64", "x86" })
                     {
-                        try { RunRegSvr(arch, "/s /u /n /i:user \"" + dllPath + "\""); } catch { }
+                        var dllPath = Path.Combine(rootDir, arch, "openOfficetab.dll");
+                        if (File.Exists(dllPath))
+                        {
+                            try { RunRegSvr(arch, "/s /u /n /i:user \"" + dllPath + "\""); } catch { }
+                        }
+                    }
+                    if (Directory.Exists(rootDir))
+                    {
+                        try { Directory.Delete(rootDir, true); } catch { }
                     }
                 }
 
@@ -374,14 +381,9 @@ namespace OpenOfficeTabCustomSetup
                     try { Registry.CurrentUser.DeleteSubKeyTree(@"Software\Microsoft\Office\" + app + @"\Addins\openOfficetab.Connect", false); } catch { }
                 }
 
-                if (Directory.Exists(customRoot))
-                {
-                    try { Directory.Delete(customRoot, true); } catch { }
-                }
-
                 lblStatus.ForeColor = Color.FromArgb(60, 64, 67);
-                lblStatus.Text = "Instalasi openOfficeTab Custom telah dihapus.";
-                MessageBox.Show("openOfficeTab Custom berhasil dihapus dari Word, Excel, dan PowerPoint.", "Hapus Instalasi Berhasil", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                lblStatus.Text = "Instalasi openOfficeTab telah dihapus.";
+                MessageBox.Show("openOfficeTab berhasil dihapus dari Word, Excel, dan PowerPoint.", "Hapus Instalasi Berhasil", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
