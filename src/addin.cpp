@@ -112,11 +112,11 @@ public:
     HRESULT STDMETHODCALLTYPE CTPFactoryAvailable(IDispatch* f)override{pendingFactory=Ptr<IDispatch>(f);if(session)session->bindFactory(f);return S_OK;}
     HRESULT STDMETHODCALLTYPE GetCustomUI(BSTR,BSTR* xml)override{
         if(!xml)return E_POINTER;
-        const wchar_t* markup=LR"(<customUI onLoad="RibbonLoaded" xmlns="http://schemas.microsoft.com/office/2009/07/customui"><ribbon><tabs><tab id="ootTab" label="WorkTab">
+        const wchar_t* markup=LR"xml(<customUI onLoad="RibbonLoaded" xmlns="http://schemas.microsoft.com/office/2009/07/customui"><ribbon><tabs><tab id="ootTab" label="WorkTab">
 <group id="ootDocs" label="Documents"><button id="ootNew" label="New document" size="large" imageMso="FileNew" onAction="NewDocument"/><button id="ootSave" label="Save all" imageMso="FileSave" onAction="SaveAll"/><button id="ootRecent" label="Recently closed" imageMso="FileOpenRecentFile" onAction="ShowRecentlyClosed"/><button id="ootRename" label="Rename file" imageMso="FileSaveAs" onAction="RenameCurrent"/></group>
 <group id="ootHeight" label="Tab height"><toggleButton id="ootHeightCompact" label="Compact (26)" imageMso="ShapeHeight" getPressed="GetHeightPressed" onAction="SetHeightCompact"/><toggleButton id="ootHeightNormal" label="Normal (32)" imageMso="ShapeHeight" getPressed="GetHeightPressed" onAction="SetHeightNormal"/><toggleButton id="ootHeightLarge" label="Large (38)" imageMso="ShapeHeight" getPressed="GetHeightPressed" onAction="SetHeightLarge"/></group>
 <group id="ootDisplay" label="Display"><button id="ootShow" label="Show / hide tab bar" size="large" imageMso="ViewSideBySide" onAction="ToggleVisible"/><button id="ootWidth" label="Tab width" imageMso="ColumnWidth" onAction="ShowWidth"/><button id="ootGroup" label="Single-taskbar mode" getImage="GetImage" onAction="ToggleGroup"/><button id="ootRefresh" label="Refresh tabs" imageMso="RefreshAll" onAction="Refresh"/></group>
-</tab></tabs></ribbon></customUI>)";
+</tab></tabs></ribbon></customUI>)xml";
         *xml=SysAllocString(markup);return *xml?S_OK:E_OUTOFMEMORY;
     }
 };
