@@ -325,7 +325,7 @@ void Session::syncPanes(){
                 if(!p.control)throw ComError(E_NOINTERFACE,L"TabBinding");
                 p.control->Bind(this,v->hwnd);put(p.office.get(),L"DockPosition",Var((long)settings.position));
                 put(p.office.get(),L"DockPositionRestrict",Var(1L));
-                p.requestedHeight=MulDiv(32,dpi(v->hwnd),96);put(p.office.get(),L"Height",Var(p.requestedHeight));
+                p.requestedHeight=MulDiv(settings.tabHeight,dpi(v->hwnd),96);put(p.office.get(),L"Height",Var(p.requestedHeight));
                 panes.push_back(std::move(p));log(L"pane.created");it=panes.end()-1;
             }catch(const ComError& e){log(L"pane.create.failed",e.hr);continue;}
         }
@@ -353,7 +353,7 @@ void Session::syncPanes(){
                 // Its transient width must not shrink the requested tab height.
                 RECT bounds{};
                 {windowlayout::PhysicalCoordinates physical;GetClientRect(v->hwnd,&bounds);}
-                long desired=MulDiv(tablayout::rowHeight*tabRows(v->hwnd,bounds.right-bounds.left),dpi(v->hwnd),96);
+                long desired=MulDiv(settings.tabHeight*tabRows(v->hwnd,bounds.right-bounds.left),dpi(v->hwnd),96);
                 // Respect an Office minimum instead of repeatedly fighting it.
                 if(it->requestedHeight!=desired){put(it->office.get(),L"Height",Var(desired));it->requestedHeight=desired;}
             }
@@ -364,6 +364,15 @@ void Session::syncPanes(){
     }
 }
 void Session::redraw(){for(auto& p:panes)if(p.control){HWND h=p.control->NativeWindow();if(h)InvalidateRect(h,nullptr,FALSE);}}
+bool Session::setTabHeight(int height){
+    if(height!=26&&height!=32&&height!=38)return false;
+    settings.tabHeight=height;
+    settings.save();
+    for(auto& p:panes)p.requestedHeight=0;
+    changed();
+    if(ribbon){try{call(ribbon.get(),L"Invalidate",DISPATCH_METHOD,{});}catch(...){}}
+    return true;
+}
 void Session::report(const ComError& e){lastError=e.hr;lastOperation=L"command.failed."+e.where;log((L"command.rejected."+e.where).c_str(),e.hr);if(FAILED(e.detail))log(L"command.officeException",e.detail);defer();}
 void Session::align(const std::shared_ptr<View>& target,const std::shared_ptr<View>& source){
     if(!target||!source||target->independent||source->independent||target->groupId!=source->groupId||source->hwnd==target->hwnd||!valid(source->hwnd)||!valid(target->hwnd))return;

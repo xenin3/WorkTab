@@ -281,8 +281,11 @@ static void drawTabTitle(HDC d,const std::wstring& title,RECT label,COLORREF fg)
     if(label.right<=label.left||label.bottom<=label.top||title.empty())return;
     SetTextColor(d,fg);
     int availW=label.right-label.left;
-    if(textWidthPx(d,title)<=availW){
-        DrawTextW(d,title.c_str(),(int)title.size(),&label,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_NOPREFIX);
+    TEXTMETRICW tm{};GetTextMetricsW(d,&tm);
+    int lineH=std::max(1,(int)tm.tmHeight-1);
+    bool allowTwoLines=(label.bottom-label.top)>=lineH*2;
+    if(!allowTwoLines||textWidthPx(d,title)<=availW){
+        DrawTextW(d,title.c_str(),(int)title.size(),&label,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_END_ELLIPSIS|DT_NOPREFIX);
         return;
     }
     // Split cleanly into up to 2 centered lines with natural separator breaks and ellipsis on line 2.
@@ -309,8 +312,6 @@ static void drawTabTitle(HDC d,const std::wstring& title,RECT label,COLORREF fg)
         DrawTextW(d,line1.c_str(),(int)line1.size(),&label,DT_SINGLELINE|DT_CENTER|DT_VCENTER|DT_END_ELLIPSIS|DT_NOPREFIX);
         return;
     }
-    TEXTMETRICW tm{};GetTextMetricsW(d,&tm);
-    int lineH=std::max(1,(int)tm.tmHeight-1);
     int totalH=lineH*2;
     int top=label.top+std::max(0,((int)(label.bottom-label.top)-totalH)/2);
     RECT r1{label.left,top,label.right,top+lineH};
@@ -386,7 +387,10 @@ void Tabs::paint(HDC target,RECT rc){
 
     HFONT font=tabFont(scale,false);auto oldFont=SelectObject(d,font);
     HFONT boldFont=tabFont(scale,true);
-    int rows=1,rowH=height;
+    int configuredRowDip=session?session->settings.tabHeight:tablayout::rowHeight;
+    int targetRowPx=std::max(MulDiv(24,scale,96),MulDiv(configuredRowDip,scale,96));
+    int rows=1,rowH=std::min(height,targetRowPx);
+    int stripTop=towardTop?0:std::max(0,height-rowH);
     hit.clear();hasOverflow=false;
     int nextButton=leftInset;
     int contentLeft=leftInset,contentRight=std::max<int>(contentLeft,width-MulDiv(6,scale,96)-addReserve);
@@ -404,7 +408,14 @@ void Tabs::paint(HDC target,RECT rc){
         std::vector<bool> manual;for(auto& view:views)manual.push_back(view->manualTabWidth!=0);
         int minimum=MulDiv(shrink?tablayout::compactMinWidth:tablayout::minWidth,scale,96);
         int wantedRows=tablayout::rowCount(widths,available,minimum,shrink,session->settings.wrapTabs,manual,session->settings.maxTabRows,addReserve);
-        rows=std::min(wantedRows,std::max(1,height/MulDiv(tablayout::rowHeight,scale,96)));rowH=height/rows;
+        rows=std::min(wantedRows,std::max(1,height/targetRowPx));
+        if(rows==1){
+            rowH=std::min(height,targetRowPx);
+            stripTop=towardTop?0:std::max(0,height-rowH);
+        }else{
+            rowH=height/rows;
+            stripTop=0;
+        }
         auto all=tablayout::arrange(widths,available,minimum,shrink,rows,0,addReserve,manual);hasOverflow=all.size()<views.size();if(!hasOverflow)offset=0;
         offset=std::clamp(offset,0,std::max(0,(int)views.size()-1));
         if(lastSelected!=selectedId){lastSelected=selectedId;for(int i=0;i<(int)views.size();i++)if(views[i]->id==selectedId){if(i<offset)offset=i;while(offset<i&&offset+(int)tablayout::arrange(widths,available,minimum,shrink,rows,offset,addReserve,manual).size()<=i)offset++;break;}}
@@ -412,7 +423,7 @@ void Tabs::paint(HDC target,RECT rc){
 
         // Draw row baselines first; the active tab will cleanly paint over the baseline at its base.
         for(int row=0;row<rows;row++){
-            int rowTop=row*rowH,rowBottom=row==rows-1?height:rowTop+rowH;
+            int rowTop=stripTop+row*rowH,rowBottom=(rows==1)?(stripTop+rowH):(row==rows-1?height:rowTop+rowH);
             RECT baseline{0,towardTop?rowTop:rowBottom-1,width,towardTop?rowTop+1:rowBottom};
             fill(d,baseline,borderCol);
         }
@@ -427,10 +438,10 @@ void Tabs::paint(HDC target,RECT rc){
         int x=contentLeft,previousRow=0;
         for(int slot=0;slot<(int)slots.size();slot++){
             auto placement=slots[slot];if(placement.row!=previousRow){x=contentLeft;previousRow=placement.row;}
-            int tabW=placement.width,rowTop=placement.row*rowH,rowBottom=placement.row==rows-1?height:rowTop+rowH;
+            int tabW=placement.width,rowTop=stripTop+placement.row*rowH,rowBottom=(rows==1)?(stripTop+rowH):(placement.row==rows-1?height:rowTop+rowH);
             int rowRight=contentRight+(placement.row<rows-1?addReserve:0);
             auto& v=views[offset+slot];
-            int topPad=MulDiv(4,scale,96);
+            int topPad=MulDiv(3,scale,96);
             RECT r{x,towardTop?rowTop:rowTop+topPad,std::min(rowRight,x+tabW),towardTop?rowBottom-topPad:rowBottom};
             bool active=v->id==selectedId;
             if(active)++paintedActive;else if(v->id==hover)++paintedHover;
@@ -510,9 +521,10 @@ void Tabs::paint(HDC target,RECT rc){
 
     // Only the slanted "+" button is shown (document list "v" and settings "..." are removed).
     int addLeft=std::min(nextButton+MulDiv(5,scale,96),std::max(0,width-addW-MulDiv(6,scale,96)));
-    int rowTop=(rows-1)*rowH;
-    int addH=MulDiv(21,scale,96);
-    int addTop=rowTop+std::max(MulDiv(5,scale,96),rowH-addH-MulDiv(4,scale,96));
+    int lastRowTop=stripTop+(rows-1)*rowH;
+    int addH=std::min(rowH-MulDiv(6,scale,96),MulDiv(20,scale,96));
+    if(addH<MulDiv(14,scale,96))addH=MulDiv(14,scale,96);
+    int addTop=lastRowTop+std::max(MulDiv(3,scale,96),rowH-addH-MulDiv(4,scale,96));
     addRect={addLeft,addTop,addLeft+addW,addTop+addH};
     listRect={0,0,0,0};
     settingsRect={0,0,0,0};

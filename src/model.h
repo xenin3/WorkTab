@@ -38,7 +38,7 @@ struct Settings {
     int themeMode=0,frameCloseAction=0,language=0; // Windows / Chinese / English / French
     int shortcutNext=0,shortcutPrevious=0,shortcutToggle=0; // Encoded chords; 0 is disabled.
     int position=1; // msoCTPDockPositionTop
-    int tabWidth=120,widthMode=2; // DIP; fixed, title, shrink
+    int tabWidth=120,widthMode=2,tabHeight=32; // DIP; fixed, title, shrink; height 26/32/38
     bool wrapTabs=true;
     int maxTabRows=4; // Automatic wrapping is bounded to preserve the document area.
     int accentPosition=1,barStyle=1; // 0 bottom / 1 top / 2 none; 0 panel / 1 blended
@@ -154,7 +154,7 @@ public:
     bool setLanguage(int mode);void refreshLanguage();
     std::wstring state()const;
     std::wstring diagnostics()const;
-    bool recover();bool setTabWidth(int width,int mode);
+    bool recover();bool setTabWidth(int width,int mode);bool setTabHeight(int height);
     bool setAppearance(int accent,int style);
     bool setBarColor(const std::wstring& color);void colorDialog(HWND owner);
     bool setViewWidth(unsigned long long id,int width);
