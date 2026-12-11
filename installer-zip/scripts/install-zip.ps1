@@ -39,7 +39,7 @@ if (-not (Test-Path -LiteralPath $srcDll)) {
     throw "File DLL tidak ditemukan: $srcDll. Pastikan seluruh isi ZIP sudah diekstrak sebelum menjalankan Install.cmd."
 }
 
-$destDir = Join-Path $env:LOCALAPPDATA "WorkTab\bin\v1.0.2\$arch"
+$destDir = Join-Path $env:LOCALAPPDATA "WorkTab\bin\v1.0.3\$arch"
 New-Item -ItemType Directory -Force -Path $destDir | Out-Null
 $destDll = Join-Path $destDir 'WorkTab.dll'
 
@@ -59,6 +59,6 @@ foreach ($app in 'Word', 'Excel', 'PowerPoint') {
 }
 
 Write-Host ""
-Write-Host "[OK] WorkTab v1.0.2 ($arch) berhasil dipasang!" -ForegroundColor Green
+Write-Host "[OK] WorkTab v1.0.3 ($arch) berhasil dipasang!" -ForegroundColor Green
 Write-Host "Lokasi: $destDll"
 Write-Host "Silakan buka Word, Excel, atau PowerPoint Anda."

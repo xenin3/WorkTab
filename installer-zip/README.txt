@@ -1,9 +1,9 @@
-WorkTab v1.0.2
+WorkTab v1.0.3
 Dibuat oleh: Firman
 ============================================================
 
 CARA PASANG:
-1. Ekstrak seluruh isi file WorkTab-v1.0.2.zip ke sebuah folder.
+1. Ekstrak seluruh isi file WorkTab-v1.0.3.zip ke sebuah folder.
 2. Simpan pekerjaan dan tutup penuh Microsoft Word, Excel, & PowerPoint.
 3. Klik 2x file "Install.cmd" (tanpa hak Admin).
 4. Buka kembali Word, Excel, atau PowerPoint.

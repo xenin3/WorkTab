@@ -3,7 +3,7 @@
 Add-in tab dokumen gratis dan open-source (Native C++) untuk **Microsoft Word, Excel, dan PowerPoint** di Windows, dengan tampilan tab bergaya modern yang ringkas dan nyaman untuk produktivitas kerja harian.
 
 > **Unduh Paket Instalasi Siap Pakai (`.zip`):**
-> Buka halaman **[Releases Terbaru](https://github.com/xenin3/WorkTab/releases/latest)** lalu unduh `WorkTab-v1.0.2.zip` (mendukung Office 64-bit & 32-bit, tanpa hak Admin).
+> Buka halaman **[Releases Terbaru](https://github.com/xenin3/WorkTab/releases/latest)** lalu unduh `WorkTab-v1.0.3.zip` (mendukung Office 64-bit & 32-bit, tanpa hak Admin).
 
 ---
 
@@ -14,14 +14,14 @@ Add-in tab dokumen gratis dan open-source (Native C++) untuk **Microsoft Word, E
 * **Teks 2 baris otomatis dengan elipsis (`…`):** Judul file panjang otomatis terlipat hingga 2 baris rata tengah dengan pemotongan kata yang rapi, menggunakan font `Segoe UI` yang ringkas.
 * **Bar bersih & fokus:** Hanya menampilkan tab dokumen dan **tombol `+` berbentuk jajaran genjang miring** untuk membuat dokumen baru. Pengaturan tambahan tetap tersedia melalui **tab `WorkTab` di Ribbon** dan **klik kanan pada tab**.
 * **Tooltip ramah & tidak mengganggu:** Tooltip tombol `+` berbahasa Indonesia (`"Dokumen baru"`), tooltip tab menampilkan lokasi file lengkap, dan area kosong bebas tooltip.
-* **Pengaturan Tinggi & Lebar Tab langsung di Ribbon:** Pilihan cepat **Compact (26)**, **Normal (32)**, **Large (38)**, dropdown scroll **Width (80–360)**, serta toggle **Fixed width / Fit title / Shrink to fit** langsung di Ribbon **`WorkTab`** tanpa menu bertingkat.
-* **Paket instalasi ringan & aman:** `WorkTab-v1.0.2.zip` berisi DLL transparan (`x64` & `x86`) beserta `Install.cmd` dan `Uninstall.cmd` tanpa aplikasi latar belakang tambahan.
+* **Pengaturan Lebar Tab langsung di Ribbon:** Dropdown scroll **Width (80–360)** serta toggle **Fixed width / Fit title / Shrink to fit** langsung di Ribbon **`WorkTab`** tanpa menu bertingkat, dengan tinggi tab otomatis terkunci ideal (`38 DIP`, anti-melar di semua skala layar).
+* **Paket instalasi ringan & aman:** `WorkTab-v1.0.3.zip` berisi DLL transparan (`x64` & `x86`) beserta `Install.cmd` dan `Uninstall.cmd` tanpa aplikasi latar belakang tambahan.
 
 ---
 
 ## Cara Instalasi
 
-1. Unduh **`WorkTab-v1.0.2.zip`** dari halaman **[Releases](https://github.com/xenin3/WorkTab/releases/latest)** lalu **ekstrak seluruh isinya** ke sebuah folder.
+1. Unduh **`WorkTab-v1.0.3.zip`** dari halaman **[Releases](https://github.com/xenin3/WorkTab/releases/latest)** lalu **ekstrak seluruh isinya** ke sebuah folder.
 2. Simpan semua pekerjaan Anda dan **tutup penuh Word, Excel, dan PowerPoint**.
 3. Klik 2x **`Install.cmd`** (otomatis mendeteksi Office 64-bit/32-bit, tanpa hak Admin).
 4. Buka kembali Word, Excel, atau PowerPoint — tab dokumen akan muncul tepat di bawah Ribbon.

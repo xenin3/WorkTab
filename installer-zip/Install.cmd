@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
-title WorkTab v1.0.2 — Pemasang
+title WorkTab v1.0.3 — Pemasang
 echo ============================================================
-echo   WorkTab v1.0.2
+echo   WorkTab v1.0.3
 echo   Dibuat oleh: Firman
 echo   Tab dokumen untuk Microsoft Word, Excel, dan PowerPoint
 echo ============================================================

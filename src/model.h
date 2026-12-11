@@ -38,7 +38,7 @@ struct Settings {
     int themeMode=0,frameCloseAction=0,language=0; // Windows / Chinese / English / French
     int shortcutNext=0,shortcutPrevious=0,shortcutToggle=0; // Encoded chords; 0 is disabled.
     int position=1; // msoCTPDockPositionTop
-    int tabWidth=120,widthMode=2,tabHeight=32; // DIP; fixed, title, shrink; height 26/32/38
+    int tabWidth=120,widthMode=2,tabHeight=38; // DIP; fixed, title, shrink; locked ideal height 38
     bool wrapTabs=true;
     int maxTabRows=4; // Automatic wrapping is bounded to preserve the document area.
     int accentPosition=1,barStyle=1; // 0 bottom / 1 top / 2 none; 0 panel / 1 blended
