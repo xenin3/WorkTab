@@ -16,5 +16,3 @@ DUKUNGAN OFFICE:
 - Sudah pasti didukung: Windows 10/11 + Microsoft 365 & Office 2024 Desktop (x64 & x86)
 - Kemungkinan besar jalan: Office 2016 / 2019 / 2021 Desktop (x64 & x86)
 - Tidak didukung: Office 2013 ke bawah, macOS, Office for the Web, ARM64 native
-
-Berbasis https://github.com/xlennart/openOfficeTab (MIT License)
