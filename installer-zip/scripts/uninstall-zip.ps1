@@ -8,6 +8,7 @@ if ($running) {
 }
 
 $candidates = @(
+    @{ Root = 'WorkTab\bin\v1.0.2'; Dll = 'WorkTab.dll' },
     @{ Root = 'WorkTab\bin\v1.0.1'; Dll = 'WorkTab.dll' },
     @{ Root = 'WorkTab\bin\v1.0.0'; Dll = 'WorkTab.dll' },
     @{ Root = 'openOfficetab\bin\v0.3.1'; Dll = 'openOfficetab.dll' },

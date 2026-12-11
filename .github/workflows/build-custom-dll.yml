@@ -18,7 +18,7 @@ jobs:
       - name: Verify native DLL exports
         shell: pwsh
         run: ./tests/native-payload-test.ps1
-      - name: Package WorkTab-v1.0.1.zip
+      - name: Package WorkTab-v1.0.2.zip
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -30,7 +30,7 @@ jobs:
           Copy-Item 'installer-zip/scripts/uninstall-zip.ps1' 'build/zip-stage/scripts/uninstall-zip.ps1' -Force
           Copy-Item 'dist/x64/openOfficetab.dll' 'build/zip-stage/x64/WorkTab.dll' -Force
           Copy-Item 'dist/x86/openOfficetab.dll' 'build/zip-stage/x86/WorkTab.dll' -Force
-          Compress-Archive -Path 'build/zip-stage/*' -DestinationPath 'delivery/WorkTab-v1.0.1.zip' -CompressionLevel Optimal
+          Compress-Archive -Path 'build/zip-stage/*' -DestinationPath 'delivery/WorkTab-v1.0.2.zip' -CompressionLevel Optimal
           Copy-Item 'dist/x64/openOfficetab.dll' 'delivery/WorkTab-x64.dll' -Force
           Copy-Item 'dist/x86/openOfficetab.dll' 'delivery/WorkTab-x86.dll' -Force
           $hashes = Get-ChildItem 'delivery/*' -File | Sort-Object Name | ForEach-Object {

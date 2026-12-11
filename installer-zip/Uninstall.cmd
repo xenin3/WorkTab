@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
-title WorkTab v1.0.1 — Hapus Instalasi
+title WorkTab v1.0.2 — Hapus Instalasi
 echo ============================================================
-echo   WorkTab v1.0.1 — Hapus Instalasi
+echo   WorkTab v1.0.2 — Hapus Instalasi
 echo   Dibuat oleh: Firman
 echo ============================================================
 echo.
