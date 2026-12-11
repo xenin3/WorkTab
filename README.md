@@ -1,15 +1,15 @@
 # openOfficeTab (Custom Office Tab UI)
 
-Fork kustomisasi tampilan dari **[xlennart/openOfficeTab](https://github.com/xlennart/openOfficeTab)** — add-in tab dokumen gratis dan open-source (Native C++) untuk **Microsoft Word, Excel, dan PowerPoint** di Windows, dengan tampilan tab yang dirancang ulang menyerupai **Office Tab modern**.
+Add-in tab dokumen gratis dan open-source (Native C++) untuk **Microsoft Word, Excel, dan PowerPoint** di Windows, dengan tampilan tab bergaya **Office Tab modern**.
 
 > **Unduh Installer Siap Pakai (`.exe`):**
 > Buka halaman **[Releases Terbaru](https://github.com/xenin3/openOfficeTab/releases/latest)** lalu unduh `openOfficeTab-Custom-Setup.exe` (mendukung Office 64-bit & 32-bit, tanpa hak Admin).
 
 ---
 
-## Perubahan Tampilan pada Fork Ini
+## Fitur & Tampilan Utama
 
-Dibandingkan tampilan bawaan `openOfficeTab`, fork ini memfokuskan perubahan pada `src/tabs.cpp` agar lebih ringkas, rapi, dan nyaman untuk penggunaan harian:
+Dirancang agar ringkas, rapi, dan nyaman untuk penggunaan harian:
 
 * **Bentuk tab trapesium miring** ala Office Tab modern dengan sudut atas membulat dan sambungan antar-tab yang rapat.
 * **Kontras tab aktif yang jelas:** Tab aktif berwarna putih bersih (menyatu dengan area kerja/Formula Bar) dengan **garis aksen tipis di atas** (hijau di Excel, biru di Word, oranye-merah di PowerPoint) dan teks **Bold**, sementara tab tidak aktif berwarna abu-abu lembut.
@@ -50,6 +50,5 @@ Tutup semua aplikasi Office, jalankan kembali `openOfficeTab-Custom-Setup.exe`, 
 
 ## Kredit & Lisensi
 
-* Proyek ini adalah fork dan modifikasi UI dari **[xlennart/openOfficeTab](https://github.com/xlennart/openOfficeTab)** oleh **[xlennart](https://github.com/xlennart)**. Seluruh fondasi COM Add-in, koordinasi jendela, manajemen grup tab, dan arsitektur inti berasal dari proyek asli tersebut.
-* Dirilis di bawah lisensi yang sama: **[MIT License](LICENSE)**.
+* Proyek ini dikembangkan berbasis **[xlennart/openOfficeTab](https://github.com/xlennart/openOfficeTab)** dengan lisensi **[MIT License](LICENSE)**.
 * Tidak berafiliasi dengan Microsoft maupun ExtendOffice (Office Tab).
